@@ -40,12 +40,12 @@ model:
 approvals:
   mode: "auto"
 
-# Persistent memory: built-in MEMORY.md/USER.md + OpenViking as the external brain
-# (the openviking step installs the server it points at).
+# Persistent memory: built-in MEMORY.md/USER.md + Hindsight as the external brain
+# (the hindsight step installs + connects the plugin).
 memory:
   memory_enabled: true
   user_profile_enabled: true
-  provider: "openviking"
+  provider: "hindsight"
 
 # Slack: the agent's home channel is its own space — it replies to everything
 # posted there, no @mention needed.

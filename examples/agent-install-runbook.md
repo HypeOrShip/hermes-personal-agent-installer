@@ -34,7 +34,7 @@ cloning, running the installer, and pausing for the handful of things only a hum
 > 6. If you see `✗ MISSING/UNREADABLE: X -> op://…`, STOP and tell me exactly which 1Password field to fix; I'll fix
 >    it and you re-run.
 > 7. When it finishes, tell me to **post in my agent's Slack channel** — its first job is to interview me and write
->    its own SOUL/USER, so I onboard it there. Then run `systemctl status hermes-agent openviking` to show me both are up.
+>    its own SOUL/USER, so I onboard it there. Then run `systemctl status hermes-agent` and `hermes memory status` to show me the agent and its Hindsight memory are up.
 > 8. **Don't change my server password yourself.** When you're done, just **remind me** to rotate the root password
 >    (or switch to SSH keys) and save the new one in 1Password — never ask me for it or write it to any file.
 

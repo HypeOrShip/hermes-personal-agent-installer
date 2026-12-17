@@ -6,7 +6,7 @@
 
 # secrets BEFORE harden: harden's Tailscale step resolves its auth key from 1Password,
 # which needs `op` installed (the secrets step does that).
-WIZARD_STEPS=(base secrets harden runtime config codex openviking backup)
+WIZARD_STEPS=(base secrets harden runtime config codex hindsight backup)
 
 wizard_preflight() {
   step "Preflight"
@@ -26,6 +26,7 @@ wizard_summary() {
     printf "    - runs as the de-privileged user '%s', as a systemd service (hermes-agent)\n" "$user"
     printf '    - talks to you on Slack — free-response in its home channel\n'
     printf '    - Codex primary brain, OpenRouter fallback\n'
+    printf '    - Hindsight long-term memory (recalls before answering, retains after)\n'
     printf '    - daily config backup to GitHub (secrets scrubbed)\n'
     printf '  Next:\n'
     printf '    - say hi in your agent'"'"'s Slack channel — its first job is to interview you\n'

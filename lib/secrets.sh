@@ -44,7 +44,7 @@ secrets_install_op() {
 
 # Render the agent's runtime env-file of op:// references. One Login item PER
 # PLATFORM in the user's vault (OpenAI, OpenRouter, Agent, Slack, Tailscale,
-# GitHub) — the item names are the STANDARD. No real values on disk; resolved at
+# GitHub, and optionally Hindsight) — the item names are the STANDARD. No real values on disk; resolved at
 # runtime by `op run`.
 secrets_render_env() {
   local user="$1"
@@ -61,6 +61,15 @@ secrets_render_env() {
     return 0
   fi
   run install -d -o "$user" -g "$user" -m 0750 "$home/.hermes"
+  # Hindsight memory is optional: only reference the item if it exists, so `op run`
+  # never trips on a missing one. Re-running this step keeps it (it's rendered here).
+  local hs="# HINDSIGHT_API_KEY=\"op://${vault}/Hindsight/credential\"  (add a 'Hindsight' item, then re-run --steps secrets,hindsight)"
+  # Keep an already-connected Hindsight on re-runs (no token, or a temporary op failure).
+  if { [ -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" ] && op read "op://${vault}/Hindsight/credential" >/dev/null 2>&1; } \
+     || { [ -f "$out" ] && grep -q '^HINDSIGHT_API_KEY="op://' "$out"; }; then
+    hs="HINDSIGHT_MODE=\"cloud\"
+HINDSIGHT_API_KEY=\"op://${vault}/Hindsight/credential\""
+  fi
   ( umask 077
     cat > "$out" <<EOF
 # Runtime secret REFERENCES for this agent — op:// only, no real secrets on disk.
@@ -82,6 +91,8 @@ GITHUB_BACKUP_PAT="op://${vault}/GitHub/backup_pat"
 GITHUB_BACKUP_REPO="op://${vault}/GitHub/backup_repo"
 # --- networking ---
 TAILSCALE_AUTHKEY="op://${vault}/Tailscale/credential"
+# --- memory (Hindsight Cloud; optional) ---
+${hs}
 EOF
   )
   run chown "$user:$user" "$out"
@@ -111,7 +122,7 @@ secrets_verify() {
     case "$name" in ''|\#*) continue ;; esac
     ref="$(printf '%s' "$val" | tr -d '"')"
     case "$ref" in op://*) ;; *) continue ;; esac
-    case "$name" in GITHUB_BACKUP_*|TAILSCALE_AUTHKEY) opt=1 ;; *) opt=0 ;; esac
+    case "$name" in GITHUB_BACKUP_*|TAILSCALE_AUTHKEY|HINDSIGHT_API_KEY) opt=1 ;; *) opt=0 ;; esac
     if op read "$ref" >/dev/null 2>&1; then
       :
     elif [ "$opt" = 1 ]; then

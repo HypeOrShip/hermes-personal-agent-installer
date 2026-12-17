@@ -26,6 +26,7 @@ Handy tabs to open now (you'll fill these across Phases 2–4):
 - 1Password service accounts — https://my.1password.com/developer-tools/infrastructure-secrets/serviceaccount
 - OpenAI API keys — https://platform.openai.com/api-keys
 - OpenRouter keys — https://openrouter.ai/keys
+- Hindsight Cloud API key — https://hindsight.vectorize.io
 - GitHub fine-grained PAT — https://github.com/settings/personal-access-tokens
 - *(optional)* Tailscale auth keys — https://login.tailscale.com/admin/settings/keys
 - A VPS from any provider (fresh Ubuntu 22.04/24.04, root/sudo) — e.g. Hostinger, Hetzner, DigitalOcean
@@ -38,6 +39,7 @@ per platform, **all fields concealed**:
 |---|---|
 | **OpenAI** | `credential` |
 | **OpenRouter** | `credential` |
+| **Hindsight** | `credential` *(optional: skip to pick Cloud/Local in the wizard)* |
 | **Slack** | `bot_token`, `app_token`, `signing_secret`, `allowed_user`, `home_channel` |
 | **GitHub** | `backup_pat`, `backup_repo` |
 | **Tailscale** | `credential` *(optional)* |
@@ -48,7 +50,8 @@ comes from the app manifest in Phase 3.)*
 ---
 
 ## Phase 2 — APIs (collect each key, paste straight into 1Password)
-- [ ] **OpenAI** key → `OpenAI/credential` &nbsp;**⚠️ REQUIRED** (powers memory + voice)
+- [ ] **OpenAI** key → `OpenAI/credential` &nbsp;**⚠️ REQUIRED** (powers voice)
+- [ ] **Hindsight** Cloud API key → `Hindsight/credential` (long-term memory; skip it to pick Cloud or Local in the installer's memory wizard)
 - [ ] **OpenRouter** key → `OpenRouter/credential` (the model fallback)
 - [ ] **GitHub** — create a private backup repo + a fine-scoped PAT → `GitHub/backup_pat` + `backup_repo` (`you/your-repo`)
 - [ ] *(optional)* **Tailscale** auth key → `Tailscale/credential` (private access to the box)
@@ -80,7 +83,7 @@ comes from the app manifest in Phase 3.)*
 - [ ] **Onboard in Slack** — post in the agent's channel. Its **first job** is to interview you (who you are,
       what you want, who it should be), then it writes its own `SOUL.md`/`USER.md`, hands you an avatar prompt,
       and tells you how to set its Slack name/icon. No file editing on the box.
-- [ ] **Verify** — it replies in Slack; `systemctl status hermes-agent openviking` shows both running.
+- [ ] **Verify** — it replies in Slack; `systemctl status hermes-agent` shows it running, and `hermes memory status` shows Hindsight.
 
 ---
 

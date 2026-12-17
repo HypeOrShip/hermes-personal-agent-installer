@@ -1,8 +1,8 @@
 # Hermes Personal Agent Installer
 
 > **One command stands up a personal AI agent on your own VPS** — a de-privileged
-> agent, a hardened box, Slack chat, a Codex brain (OpenRouter fallback), persistent
-> OpenViking memory, and a daily backup. Secrets stay in **1Password** and are
+> agent, a hardened box, Slack chat, a Codex brain (OpenRouter fallback), long-term
+> Hindsight memory, and a daily backup. Secrets stay in **1Password** and are
 > resolved at runtime (`op run`) — nothing sensitive ever lands on disk.
 >
 > ```bash
@@ -28,7 +28,7 @@ After one run, your VPS is running an agent that:
 - runs as a **de-privileged user** (never root), as a systemd service that survives reboot;
 - is reachable on **Slack** — it replies to everything in its own channel, no @mention;
 - thinks with **Codex** (your ChatGPT oAuth login) and falls back to **OpenRouter**;
-- has **persistent memory** (OpenViking) — it remembers across sessions, with backup `.md` notes you can sync to Obsidian (a future video);
+- has **long-term memory** (Hindsight) — it recalls what's relevant before it answers and retains what matters after, so it remembers you across sessions;
 - knows **who it is** (`SOUL.md`) and **who you are** (`USER.md`) — it **interviews you in Slack** on first contact and writes both itself (or edit them yourself);
 - backs its config up daily to a private GitHub repo (secrets scrubbed);
 - sits behind a **firewall + fail2ban**, with **Tailscale** ready for private access.
@@ -42,7 +42,8 @@ You bring the accounts; the installer wires them together.
 | A **VPS you own** (fresh Ubuntu, root/sudo)  | the agent's always-on home |
 | **1Password** (paid — service accounts) | where every secret lives |
 | A **ChatGPT / Codex** subscription | the primary brain (interactive login) |
-| An **OpenAI** API key | memory (OpenViking) + voice — **required** |
+| An **OpenAI** API key | voice — **required** |
+| A **Hindsight Cloud** API key (or run it locally) | long-term memory |
 | An **OpenRouter** API key | the model fallback |
 | A **Slack** workspace you control | where you talk to the agent |
 | **GitHub** (a private repo + a fine-scoped PAT) | the daily config backup |
@@ -89,7 +90,7 @@ That's it — it's yours from the first message.
 | `runtime` | clones upstream Hermes (MIT) into an agent-owned venv |
 | `config` | writes `config.yaml` + the onboarding-first `SOUL`/`USER` starters + the gateway systemd service |
 | `codex` | the interactive Codex login → Codex-primary, OpenRouter fallback |
-| `openviking` | the memory server + wiring (built-in notes + the OpenViking provider) |
+| `hindsight` | the Hindsight memory plugin (`hermes plugins install hindsight`), connected from 1Password, or `hermes memory setup hindsight` for Cloud / Local Embedded |
 | `backup` | a daily timer that pushes the editable config to GitHub (secrets scrubbed) |
 
 ## Security model
@@ -129,5 +130,5 @@ If that's not for you, that's completely fair — don't run it.
 ## Credits
 
 Built on [Hermes Agent](https://github.com/NousResearch/hermes-agent) (MIT) and
-[OpenViking](https://openviking.ai).
+[Hindsight](https://hindsight.vectorize.io).
 Licensed under the [MIT License](LICENSE) (which also disclaims warranty + liability).

@@ -62,11 +62,11 @@ fallback_providers:
 approvals:
   mode: "auto"
 
-# Persistent memory: built-in MEMORY.md/USER.md + OpenViking as the external brain.
+# Persistent memory: built-in MEMORY.md/USER.md + Hindsight as the external brain.
 memory:
   memory_enabled: true
   user_profile_enabled: true
-  provider: "openviking"
+  provider: "hindsight"
 
 # The agent's home channel is its own space — replies to everything, no @mention.
 slack:
