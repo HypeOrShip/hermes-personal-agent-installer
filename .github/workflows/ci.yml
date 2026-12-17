@@ -180,32 +180,26 @@ jobs:
           sudo test -f /etc/systemd/system/hermes-agent.service
           sudo grep -q 'gateway run' /etc/systemd/system/hermes-agent.service
           sudo grep -q 'TimeoutStopSec' /etc/systemd/system/hermes-agent.service
-          sudo grep -q 'provider: "openviking"' "$home/.hermes/config.yaml"
+          sudo grep -q 'provider: "hindsight"' "$home/.hermes/config.yaml"
           if systemctl is-active --quiet hermes-agent.service; then echo "service must NOT be active (staged)"; exit 1; fi
           echo "install-config-test OK"
 
-  install-openviking-test:
-    name: install-openviking-test
+  install-hindsight-test:
+    name: install-hindsight-test
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      # Real: pip-installs OpenViking + writes the conf + service unit (staged, not started).
-      - name: base + openviking (staged)
-        run: sudo env APPLY_NETWORK=0 bash install.sh --user hermestest --steps base,openviking
-      - name: assert ov.conf + service unit + the openviking venv
+      # Real: installs Hermes, then the Hindsight plugin. No 1Password item + no TTY,
+      # so it stays unconnected (warns) and the gateway is not touched (APPLY_NETWORK=0).
+      - name: base + runtime + hindsight (staged)
+        run: sudo env APPLY_NETWORK=0 bash install.sh --user hermestest --steps base,runtime,hindsight
+      - name: assert the plugin is installed for the agent user
         run: |
           set -e
           home=$(getent passwd hermestest | cut -d: -f6)
-          sudo test -f "$home/.openviking/ov.conf"
-          sudo grep -q '"provider": "litellm"' "$home/.openviking/ov.conf"
-          sudo grep -q 'openai/gpt-4o-mini' "$home/.openviking/ov.conf"
-          sudo grep -q '127.0.0.1' "$home/.openviking/ov.conf"
-          sudo test -x "$home/.local/share/openviking-venv/bin/openviking-server"
-          sudo test -f /etc/systemd/system/openviking.service
-          sudo grep -q 'op run' /etc/systemd/system/openviking.service
-          if systemctl is-active --quiet openviking.service; then echo "must NOT be active (staged)"; exit 1; fi
-          echo "install-openviking-test OK"
+          sudo -H -u hermestest env HOME="$home" HERMES_HOME="$home/.hermes" "$home/.local/share/hermes-venv/bin/hermes" plugins list | grep -qi hindsight
+          echo "install-hindsight-test OK"
 
   install-codex-test:
     name: install-codex-test
@@ -284,11 +278,9 @@ jobs:
           sudo test -f "$home/.hermes/SOUL.md"; sudo test -f "$home/.hermes/USER.md"
           # service + backup
           sudo test -f /etc/systemd/system/hermes-agent.service
-          # memory: openviking installed + wired
-          sudo test -x "$home/.local/share/openviking-venv/bin/openviking-server"
-          sudo test -f "$home/.openviking/ov.conf"
-          sudo test -f /etc/systemd/system/openviking.service
-          sudo grep -q 'provider: "openviking"' "$home/.hermes/config.yaml"
+          # memory: Hindsight plugin installed + selected
+          sudo -H -u hermestest env HOME="$home" HERMES_HOME="$home/.hermes" "$home/.local/share/hermes-venv/bin/hermes" plugins list | grep -qi hindsight
+          sudo grep -q 'provider: "hindsight"' "$home/.hermes/config.yaml"
           sudo test -x "$home/.hermes/scripts/hermes-backup"
           sudo test -f /etc/systemd/system/hermes-backup.timer
           # persona: onboarding-first SOUL starter shipped (agent onboards in Slack, no install-time interview)

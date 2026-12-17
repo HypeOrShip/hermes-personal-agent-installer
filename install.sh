@@ -11,7 +11,7 @@
 #   --user <name>   Agent user to create/use (default: hermes). lowercase a-z0-9_-
 #   --steps <csv>   Which steps to run. `all` = the whole install in order (the
 #                   one command). Default: base. Available: all, base, harden,
-#                   secrets, runtime, config, codex, backup
+#                   secrets, runtime, config, codex, hindsight, backup
 #   --dry-run       Print what would happen; change nothing.
 #   --help          This help.
 #
@@ -31,6 +31,7 @@
 #         secrets (1Password CLI + per-platform refs), runtime (Hermes install),
 #         config (config.yaml + SOUL/USER + gateway service),
 #         codex (interactive Codex login -> primary brain),
+#         hindsight (Hindsight memory plugin, connected via 1Password),
 #         backup (daily config push to GitHub, secrets scrubbed).
 #         all = run every step in order (the one command).
 set -euo pipefail
@@ -52,8 +53,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib/codex.sh"
 # shellcheck source=lib/backup.sh
 . "$HERE/lib/backup.sh"
-# shellcheck source=lib/openviking.sh
-. "$HERE/lib/openviking.sh"
+# shellcheck source=lib/hindsight.sh
+. "$HERE/lib/hindsight.sh"
 # shellcheck source=lib/wizard.sh
 . "$HERE/lib/wizard.sh"
 
@@ -82,10 +83,10 @@ run_step() {
     runtime) runtime_install "$AGENT_USER" ;;
     config)  config_install "$AGENT_USER" ;;
     codex)   codex_install "$AGENT_USER" ;;
-    openviking) openviking_install "$AGENT_USER" ;;
+    hindsight) hindsight_install "$AGENT_USER" ;;
     backup)  backup_install "$AGENT_USER" ;;
     all)     wizard_all "$AGENT_USER" ;;
-    *)       die "unknown step: '$1' (available: all, base, harden, secrets, runtime, config, codex, openviking, backup)" ;;
+    *)       die "unknown step: '$1' (available: all, base, harden, secrets, runtime, config, codex, hindsight, backup)" ;;
   esac
 }
 
