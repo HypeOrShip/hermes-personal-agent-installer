@@ -64,7 +64,9 @@ secrets_render_env() {
   # Hindsight memory is optional: only reference the item if it exists, so `op run`
   # never trips on a missing one. Re-running this step keeps it (it's rendered here).
   local hs="# HINDSIGHT_API_KEY=\"op://${vault}/Hindsight/credential\"  (add a 'Hindsight' item, then re-run --steps secrets,hindsight)"
-  if [ -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" ] && op read "op://${vault}/Hindsight/credential" >/dev/null 2>&1; then
+  # Keep an already-connected Hindsight on re-runs (no token, or a temporary op failure).
+  if { [ -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" ] && op read "op://${vault}/Hindsight/credential" >/dev/null 2>&1; } \
+     || { [ -f "$out" ] && grep -q '^HINDSIGHT_API_KEY="op://' "$out"; }; then
     hs="HINDSIGHT_MODE=\"cloud\"
 HINDSIGHT_API_KEY=\"op://${vault}/Hindsight/credential\""
   fi
